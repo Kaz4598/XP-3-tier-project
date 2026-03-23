@@ -1,0 +1,101 @@
+Three-Tier Architecture on AWS using Terraform
+📌 Overview
+
+This project provisions a three-tier architecture on AWS using Terraform. The infrastructure is designed with best practices in mind, separating concerns into:
+
+Web Tier (Public)
+
+Application Tier (Private)
+
+Database Tier (Private)
+
+It includes networking, routing, security groups, compute instances, and remote state management.
+
+🏗️ Architecture
+🔹 VPC
+
+CIDR Block: 10.0.0.0/16
+
+DNS support and hostnames enabled
+
+🔹 Subnets
+Tier	Subnet Name	CIDR Block	Type
+Web	public_subnet	10.0.1.0/24	Public
+Application	app_private_subnet	10.0.2.0/24	Private
+Database	db_private_subnet	10.0.3.0/24	Private
+🌐 Networking Components
+Internet Gateway
+
+Enables internet access for public subnet resources
+
+NAT Gateway
+
+Allows private subnets to access the internet securely
+
+Route Tables
+
+Public Route Table
+
+Routes 0.0.0.0/0 → Internet Gateway
+
+Private Route Table
+
+Routes 0.0.0.0/0 → NAT Gateway
+
+🔐 Security Groups
+Web Tier (web_sg)
+
+Allows inbound HTTP (port 80) from anywhere
+
+Allows all outbound traffic
+
+Application Tier (app_sg)
+
+Allows inbound traffic on port 8080 from Web Tier only
+
+Database Tier (db_sg)
+
+Allows inbound MySQL traffic (port 3306) from App Tier only
+
+💻 EC2 Instances
+Tier	Instance Name	Subnet	Access
+Web	Web-Tier-Server	Public Subnet	Public
+Application	App-Tier-Server	Private Subnet	Internal
+Database	Database-Tier-Server	Private Subnet	Internal
+Configuration
+
+AMI: ami-087c9ba923d9765d8
+
+Instance Type: t2.micro
+
+⚙️ Terraform Backend
+
+Remote state is stored securely using:
+
+S3 Bucket: xap-terraform-3tier-state
+
+State File Key: 3tier/terraform.tfstate
+
+Region: eu-west-2
+
+DynamoDB Table: xp-terraform-lock-table (for state locking)
+
+Encryption enabled
+
+🌍 Provider Configuration
+
+AWS Region: eu-west-2
+
+🚀 How to Deploy
+1. Initialize Terraform
+terraform init
+2. Validate Configuration
+terraform validate
+3. Preview Changes
+terraform plan
+4. Apply Configuration
+terraform apply
+🧹 Cleanup
+
+To destroy all resources:
+terraform destroy
